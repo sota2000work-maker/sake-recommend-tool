@@ -612,13 +612,6 @@ function scoreProduct(product, criteria) {
     breakdown.season = matched;
   }
 
-  if (criteria.localOnly) {
-    totalCriteria++;
-    const matched = product.prefecture === LOCAL_PREFECTURE;
-    if (matched) matchedCount++;
-    breakdown.local = matched;
-  }
-
   const score = totalCriteria === 0 ? 0 : matchedCount / totalCriteria;
   return { score, matchedCount, totalCriteria, breakdown };
 }
@@ -696,7 +689,9 @@ function hasAnyCriteria(criteria) {
 
 function rankProducts(products, criteria, topN) {
   if (!hasAnyCriteria(criteria)) return [];
-  const active = products.filter((p) => p.status !== 'discontinued' && matchesFreeText(p, criteria.freeText));
+  // 「静岡の地酒だけ」は他県を外す（2026-12-06 第2弾。以前は一致度の1条件で、他県も一部一致として出ていた）
+  const active = products.filter((p) => p.status !== 'discontinued' && matchesFreeText(p, criteria.freeText)
+    && (!criteria.localOnly || p.prefecture === LOCAL_PREFECTURE));
   const scored = active.map((p) => ({ product: p, ...scoreProduct(p, criteria) }));
   scored.sort(compareScored); // 同点なら店のおすすめを先に（compareScored は下の4ツール共通部分）
   return scored.slice(0, topN);
