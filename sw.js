@@ -3,7 +3,7 @@
 // Apps Script への同期リクエスト（他オリジン）はキャッシュ対象外で、通常通りネットワークに任せる。
 // CACHE_NAME の末尾は build.js がビルドごとに書き換える。
 
-const CACHE_NAME = 'sake-tool-vddf4010965';
+const CACHE_NAME = 'sake-tool-va5b639c509';
 const APP_SHELL = [
   './',
   './index.html',
